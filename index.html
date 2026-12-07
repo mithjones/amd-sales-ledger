@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMD Sales Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13283F;--navy2:#1F3A57;--teal:#0F6E68;--teal-d:#0A4F4B;--ink:#1B2430;--mut:#5A6878;--line:#E1E6EC;--line2:#EEF1F5;--bg:#F4F6F9;--bd:#CBD3DD;--mint:#EAF4F3;--warn:#FFF4E0;--warnink:#8A5300;--bad:#A33A00;--up:#0B5E8C}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+a{color:var(--teal)}a:hover{color:var(--teal-d)}
+.si{display:block;font-family:'Noto Sans Sinhala',sans-serif;font-size:.78em;font-weight:400;opacity:.8;line-height:1.35;margin-top:2px}
+.num{font-variant-numeric:tabular-nums}
+h1{margin:0;font-family:'Space Grotesk',sans-serif;font-size:28px}h1 .si{font-size:18px}
+h2{margin:0;font-size:16px}
+.shell{display:flex;flex-wrap:wrap;min-height:100vh}
+nav.side{flex:1 1 232px;max-width:260px;background:var(--navy);color:#DCE4EE;padding:24px 16px;display:flex;flex-direction:column;gap:6px}
+nav.side a{padding:10px 12px;border-radius:8px;color:#DCE4EE;text-decoration:none}
+nav.side a.on{background:var(--navy2);color:#fff;font-weight:500}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px}
+.logo{width:36px;height:36px;border-radius:8px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:13px}
+.navfoot{margin-top:auto;border-top:1px solid #2A4563;padding:16px 8px 0;font-size:12px;color:#9FB0C3;display:flex;flex-direction:column;gap:10px}
+.navfoot select{width:100%;padding:8px;border-radius:6px;border:1px solid #2A4563;background:var(--navy2);color:#fff;font:inherit}
+.linkbtn{background:none;border:0;color:#DCE4EE;text-decoration:underline;font:inherit;cursor:pointer;padding:4px 0;text-align:left}
+main{flex:999 1 560px;min-width:0;padding:28px 36px;display:flex;flex-direction:column;gap:20px}
+header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+header.top p{margin:4px 0 0;color:var(--mut)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.flat{padding:0;overflow-x:auto}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.grow{flex:999 1 600px;min-width:0}.side-col{flex:1 1 280px;display:flex;flex-direction:column;gap:16px}
+.kpi .lab{font-size:13px;color:var(--mut)}.kpi .val{font-family:'Space Grotesk';font-size:28px;font-weight:600;margin-top:6px}.kpi .sub{font-size:13px;color:var(--mut);margin-top:4px}
+.btn{padding:9px 16px;border-radius:8px;border:1px solid var(--bd);background:#fff;font:inherit;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-block;text-align:center}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}.btn.pri:hover{background:var(--teal-d)}
+.btn.out{border-color:var(--teal);color:var(--teal);font-weight:600}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+label.f{display:block;font-size:13px;color:var(--mut)}
+label.f input,label.f select,label.f textarea{margin-top:6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input[readonly]{background:var(--bg);border-color:var(--line)}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end}
+.span2{grid-column:span 2}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-size:12px;font-weight:500;background:var(--bg);vertical-align:bottom}
+th,td{padding:9px 12px}
+td.r,th.r{text-align:right}
+tbody tr{border-top:1px solid var(--line2)}
+tr.month td{background:var(--mint);font-weight:600}
+tr.click{cursor:pointer}tr.click:hover td{background:#F8FAFB}
+table.log td:nth-child(1),table.log td:nth-child(2){white-space:nowrap}
+tr.cx td{color:#8994A2;text-decoration:line-through}
+.pill{padding:3px 8px;border-radius:999px;font-size:12px;white-space:nowrap}
+.pill.ok{background:#E3F1E7;color:#1E6B3A}.pill.no{background:#FBE7E1;color:#8A2E0C}.pill.book{background:#EEF1F5;color:#3F4B59}
+.note{background:var(--warn);border:1px solid #F1D9A8;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.5}
+.tip{background:var(--mint);border:1px solid #C5E0DD;border-radius:12px;padding:18px;font-size:14px;line-height:1.5}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:end;height:200px;margin-top:18px;border-bottom:1px solid var(--bd)}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bar span{display:block}
+.blab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;font-size:12px;color:var(--mut);margin-top:8px;text-align:center}
+.meter{height:8px;background:var(--line2);border-radius:4px;margin-top:6px}.meter div{height:8px;background:var(--teal);border-radius:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--bd)}
+.tabs button{padding:12px 16px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;color:var(--mut);cursor:pointer}
+.tabs button.on{border-bottom-color:var(--teal);color:var(--teal);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.filters label{flex:0 1 200px}.filters label.wide{flex:1 1 220px}
+.modal{position:fixed;inset:0;background:rgba(19,40,63,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal .card{width:100%;max-width:560px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;z-index:60;max-width:90vw}
+.toast.err{background:#8A2E0C}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--navy)}
+.center .card{width:100%;max-width:420px;padding:32px;display:flex;flex-direction:column;gap:18px}
+.pin{font-size:22px;letter-spacing:8px;text-align:center}
+.muted{color:var(--mut)}.small{font-size:13px}
+.lines input{padding:8px}
+.lines td{vertical-align:top}
+.hint{font-size:11px;color:var(--mut);margin-top:3px}.hint.w{color:var(--bad)}
+.x{width:36px;height:36px;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer}
+dl.kv{margin:0;display:grid;grid-template-columns:auto auto;gap:10px 16px;font-size:14px}dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;text-align:right}
+.loading{padding:40px;text-align:center;color:var(--mut)}
+@media print{nav.side,.btn,.tabs,.filters{display:none!important}main{padding:0}}
+@media (max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px 16px}nav.side{max-width:none}}
+@media (max-width:700px){nav.side{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:10px;gap:4px;align-items:center;flex-basis:100%}
+  nav.side a{white-space:nowrap;padding:8px 10px;font-size:14px}.brand{padding:0 6px 0 0}.brand>div:last-child{display:none}
+  .navfoot{margin:0;border:0;padding:0 0 0 8px;flex-direction:row;gap:14px;white-space:nowrap;align-items:center}.navfoot label,.navfoot>div{display:none}}
+@media (max-width:520px){.grid4,.fgrid{grid-template-columns:1fr}.span2{grid-column:span 1}}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Loading…</div></div>
+<div id="modal"></div>
+<script>
+'use strict';
+/* =================== settings =================== */
+// Optional: paste the Apps Script Web app URL here. If left empty, each device asks for it once
+// (or open the app once with ?api=<web app url> on the end of the address).
+const API_URL = '';
+const TZ_SL = 'Asia/Colombo', TZ_MEL = 'Australia/Melbourne';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MON_SI = ['ජන','පෙබ','මාර්','අප්‍රේ','මැයි','ජූනි','ජූලි','අගෝ','සැප්','ඔක්','නොවැ','දෙසැ'];
+const MONTH_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* =================== small helpers =================== */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t = (en, si) => `${en}<span class="si">${si}</span>`;
+const r2 = n => Math.round((Number(n) + 1e-9) * 100) / 100;
+const fmt2 = n => Number(n || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fmt0 = n => Math.round(Number(n || 0)).toLocaleString('en-US');
+const fmtQ = n => Number(n || 0).toLocaleString('en-US', {maximumFractionDigits: 3});
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const ym = d => String(d).slice(0, 7);
+const ymLabel = k => { const [y, m] = k.split('-'); return `${MONTH_FULL[+m - 1]} ${y}`; };
+const dShort = d => { const [y, m, dd] = String(d).split('-'); return `${dd} ${MON[+m - 1]} ${y.slice(2)}`; };
+const todaySL = () => new Intl.DateTimeFormat('en-CA', {timeZone: TZ_SL}).format(new Date());
+const when = (iso, tz) => iso ? new Intl.DateTimeFormat('en-GB', {timeZone: tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false}).format(new Date(iso)) : '—';
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+
+/* =================== state =================== */
+const S = {api: '', token: '', me: null, data: null, view: 'dash', month: '', logF: {month: 'all', cust: '', status: '', q: ''},
+           rep: {tab: 'month', year: ''}, custSel: '', draft: null, busy: false};
+
+(function init() {
+  const qp = new URLSearchParams(location.search).get('api');
+  if (qp) { store('amd_api', qp); history.replaceState(null, '', location.pathname + location.hash); }
+  S.api = API_URL || store('amd_api') || '';
+  S.token = store('amd_token') || '';
+  window.addEventListener('hashchange', () => { S.view = (location.hash.slice(1) || 'dash'); render(); });
+  S.view = location.hash.slice(1) || 'dash';
+  if (!S.api) return renderSetup();
+  if (!S.token) return renderLogin();
+  const cached = store('amd_cache');
+  if (cached) { try { useData(JSON.parse(cached)); render(); } catch (e) {} }
+  refresh().catch(e => { toast(e.message, true); if (!S.data && S.token) renderLogin(); });
+})();
+
+/* =================== server =================== */
+async function api(action, payload = {}) {
+  let res;
+  try {
+    res = await fetch(S.api, {method: 'POST', body: JSON.stringify(Object.assign({}, payload, {action, token: S.token}))});
+  } catch (e) { throw new Error('No connection to the server. Check the internet and try again.'); }
+  let j;
+  try { j = await res.json(); } catch (e) { throw new Error('The server did not answer properly. Check the connection link.'); }
+  if (!j.ok) {
+    if (String(j.error).startsWith('SESSION:')) { signOut(true); throw new Error(j.error.slice(8).trim()); }
+    throw new Error(j.error || 'Something went wrong.');
+  }
+  return j;
+}
+async function refresh() {
+  const j = await api('bootstrap');
+  useData(j);
+  try { store('amd_cache', JSON.stringify(j)); } catch (e) {}
+  render();
+}
+function useData(j) {
+  const num = (o, ks) => ks.forEach(k => o[k] = Number(o[k]) || 0);
+  j.invoices.forEach(i => { num(i, ['seq', 'vatRate', 'subtotal', 'vat', 'total']); i.date = String(i.date); i.invNo = String(i.invNo); });
+  j.lines.forEach(l => num(l, ['lineNo', 'qty', 'rate', 'amount']));
+  j.prices.forEach(p => { p.rate = Number(p.rate); p.fromDate = String(p.fromDate); });
+  j.customers.forEach(c => { c.vat = String(c.vatDefault) === 'yes'; c.on = String(c.active) !== 'no'; c.branchList = String(c.branches || '').split(',').map(s => s.trim()).filter(Boolean); });
+  const byInv = {};
+  j.lines.forEach(l => (byInv[l.invoiceId] = byInv[l.invoiceId] || []).push(l));
+  Object.values(byInv).forEach(a => a.sort((x, y) => x.lineNo - y.lineNo));
+  j.byInv = byInv;
+  j.invoices.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.seq || 0) - (b.seq || 0));
+  S.data = j; S.me = j.me;
+  const withData = [...new Set(j.invoices.map(i => ym(i.date)))].sort();
+  if (!S.month || !monthsList().includes(S.month)) S.month = withData.includes(ym(todaySL())) ? ym(todaySL()) : (withData[withData.length - 1] || ym(todaySL()));
+}
+function toast(msg, err) {
+  const d = document.createElement('div'); d.className = 'toast' + (err ? ' err' : ''); d.setAttribute('role', 'status');
+  d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), err ? 6000 : 3500);
+}
+async function run(btn, fn) {
+  if (S.busy) return; S.busy = true; if (btn) btn.disabled = true;
+  try { await fn(); } catch (e) { toast(e.message, true); } finally { S.busy = false; if (btn && btn.isConnected) btn.disabled = false; }
+}
+function signOut(silent) {
+  if (!silent && S.token) api('logout').catch(() => {});
+  S.token = ''; S.me = null; S.data = null; store('amd_token', null); store('amd_cache', null);
+  renderLogin();
+}
+
+/* =================== derived data =================== */
+const active = () => S.data.invoices.filter(i => i.status !== 'Cancelled');
+function monthsList() {
+  const s = new Set(S.data ? S.data.invoices.map(i => ym(i.date)) : []);
+  s.add(ym(todaySL()));
+  return [...s].sort();
+}
+function monthTotals(key) {
+  const a = active().filter(i => ym(i.date) === key);
+  return {total: a.reduce((s, i) => s + i.total, 0), sub: a.reduce((s, i) => s + i.subtotal, 0), vat: a.reduce((s, i) => s + i.vat, 0),
+          n: a.filter(i => i.status === 'Active').length, cx: S.data.invoices.filter(i => ym(i.date) === key && i.status === 'Cancelled').length, list: a};
+}
+function priceFor(cust, item, date) {
+  const p = S.data.prices.filter(x => x.customer === cust && x.item === item && x.fromDate <= (date || '9999')).sort((a, b) => a.fromDate < b.fromDate ? -1 : 1);
+  return p.length ? p[p.length - 1] : null;
+}
+function priceTable(cust) {
+  const m = {};
+  S.data.prices.filter(p => p.customer === cust).sort((a, b) => a.fromDate < b.fromDate ? -1 : a.fromDate > b.fromDate ? 1 : (a.setAt < b.setAt ? -1 : 1))
+    .forEach(p => { (m[p.item] = m[p.item] || []).push(p); });
+  return Object.keys(m).sort().map(item => { const h = m[item]; return {item, cur: h[h.length - 1], prev: h.length > 1 ? h[h.length - 2] : null}; });
+}
+const allItems = () => [...new Set(S.data.prices.map(p => p.item).concat(S.data.lines.filter(l => l.qty).map(l => l.item)))].sort();
+const custName = i => i.customer + (i.branch ? ' – ' + i.branch : '');
+const isAdmin = () => S.me && S.me.role === 'admin';
+function nextSeq() { return S.data.invoices.reduce((m, i) => Math.max(m, i.seq || 0), 0) + 1; }
+function invNoFor(date, seq) { const [y, m] = date.split('-'); return `${y.slice(2)} ${MON[+m - 1]}_${seq}`; }
+
+/* =================== layout =================== */
+const NAV = [['dash', 'Dashboard', 'සාරාංශය'], ['new', 'New order / invoice', 'නව ඇණවුම / ඉන්වොයිසිය'], ['log', 'Sales log', 'විකුණුම් ලේඛනය'],
+             ['reports', 'Reports', 'වාර්තා'], ['customers', 'Customers & price list', 'පාරිභෝගිකයින් සහ මිල ලැයිස්තුව'],
+             ['users', 'Users & activity', 'පරිශීලකයින් සහ ක්‍රියාකාරකම්', true]];
+function render() {
+  if (!S.api) return renderSetup();
+  if (!S.token) return renderLogin();
+  if (!S.data) { $('#app').innerHTML = '<div class="loading">Loading… <span class="si">පූරණය වෙමින්…</span></div>'; return; }
+  if (S.view === 'users' && !isAdmin()) S.view = 'dash';
+  const views = {dash: viewDash, new: viewNew, log: viewLog, reports: viewReports, customers: viewCustomers, users: viewUsers};
+  const body = (views[S.view] || viewDash)();
+  $('#app').innerHTML = `<div class="shell">
+  <nav class="side" aria-label="Main">
+    <div class="brand"><div class="logo">AMD</div><div><div style="font-weight:600;color:#fff">Sales Ledger</div><div class="small" style="color:#9FB0C3">AMD Plastic Containers</div></div></div>
+    ${NAV.filter(n => !n[3] || isAdmin()).map(n => `<a href="#${n[0]}" class="${S.view === n[0] ? 'on' : ''}">${t(esc(n[1]), n[2])}</a>`).join('')}
+    <div class="navfoot">
+      <label>${t('Company', 'සමාගම')}<select id="entity" style="margin-top:6px"><option>AMD Plastics</option><option disabled>Company 2 (later)</option><option disabled>Company 3 (later)</option><option disabled>Company 4 (later)</option></select></label>
+      <div>Signed in: <strong style="color:#fff">${esc(S.me.name)}</strong> (${S.me.role === 'admin' ? 'Admin' : 'Staff'})<span class="si">පිවිසී ඇත</span></div>
+      <button class="linkbtn" data-act="mypin">${t('Change my PIN', 'මගේ PIN අංකය වෙනස් කරන්න')}</button>
+      <button class="linkbtn" data-act="signout">${t('Sign out', 'ඉවත් වන්න')}</button>
+      <button class="linkbtn" data-act="reload">${t('Refresh data', 'දත්ත නැවත ලබා ගන්න')}</button>
+    </div>
+  </nav>
+  <main>${body}</main></div>`;
+  afterRender();
+}
+
+/* =================== setup & login =================== */
+function renderSetup() {
+  $('#app').innerHTML = `<div class="center"><form class="card" id="setupForm">
+    <div class="brand" style="padding:0"><div class="logo">AMD</div><h1 style="font-size:22px">Sales Ledger</h1></div>
+    <p class="small muted" style="margin:0">${t('First time on this device: paste the connection link your admin gave you.', 'මෙම උපාංගයේ පළමු වතාවට: පරිපාලක ලබා දුන් සම්බන්ධතා සබැඳිය මෙහි අලවන්න.')}</p>
+    <label class="f">${t('Connection link', 'සම්බන්ධතා සබැඳිය')}<input id="apiIn" type="url" required placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <button class="btn pri" type="submit">${t('Connect', 'සම්බන්ධ කරන්න')}</button></form></div>`;
+  $('#setupForm').onsubmit = e => {
+    e.preventDefault(); const v = $('#apiIn').value.trim();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(v)) return toast('That does not look like an Apps Script link.', true);
+    S.api = v; store('amd_api', v); renderLogin();
+  };
+}
+async function renderLogin() {
+  $('#app').innerHTML = `<div class="center"><form class="card" id="loginForm">
+    <div class="brand" style="padding:0"><div class="logo" style="width:44px;height:44px">AMD</div><div><h1 style="font-size:22px">Sales Ledger</h1><div class="small muted">AMD Plastic Containers</div></div></div>
+    <label class="f">${t('Who are you?', 'ඔබ කවුද?')}<select id="who" required><option value="">Loading…</option></select></label>
+    <label class="f">${t('PIN', 'PIN අංකය')}<input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required></label>
+    <button class="btn pri" type="submit" style="font-size:16px">${t('Sign in', 'පිවිසෙන්න')}</button>
+    <p class="small muted" style="margin:0;text-align:center">${t('Forgot your PIN? Ask an admin to reset it.', 'PIN අංකය අමතක නම්, පරිපාලකයෙකුගෙන් නැවත සකසා ගන්න.')}</p>
+    <button type="button" class="linkbtn small" style="color:var(--mut);text-align:center" id="chgApi">Change connection link</button></form></div>`;
+  $('#loginForm').onsubmit = loginSubmit;
+  $('#chgApi').onclick = () => { if (API_URL) return toast('The link is fixed in this copy of the app.'); store('amd_api', null); S.api = ''; renderSetup(); };
+  try {
+    const j = await api('users');
+    $('#who').innerHTML = '<option value="">—</option>' + j.users.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('');
+    const last = store('amd_last_user'); if (last && j.users.some(u => u.id === last)) { $('#who').value = last; $('#pin').focus(); }
+  } catch (e) { $('#who').innerHTML = '<option value="">Cannot reach the server</option>'; toast(e.message, true); }
+}
+function loginSubmit(e) {
+    e.preventDefault();
+    if (!$('#who').value) return toast('Choose your name. / ඔබේ නම තෝරන්න.', true);
+    run(e.submitter, async () => {
+      const j = await api('login', {userId: $('#who').value, pin: $('#pin').value});
+      S.token = j.token; S.me = j.me; store('amd_token', j.token); store('amd_last_user', j.me.id);
+      if (!location.hash) location.hash = '#dash';
+      $('#app').innerHTML = '<div class="loading">Loading… <span class="si">පූරණය වෙමින්…</span></div>';
+      await refresh();
+    });
+}
+
+/* =================== dashboard =================== */
+function monthOptions(sel, withAll) {
+  const ms = monthsList().slice().reverse();
+  return (withAll ? `<option value="all"${sel === 'all' ? ' selected' : ''}>All months</option>` : '') +
+    ms.map(m => `<option value="${m}"${m === sel ? ' selected' : ''}>${ymLabel(m)}</option>`).join('');
+}
+function viewDash() {
+  const k = S.month, cur = monthTotals(k);
+  const [y, m] = k.split('-').map(Number);
+  const prevK = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+  const lyK = `${y - 1}-${String(m).padStart(2, '0')}`;
+  const prev = monthTotals(prevK), ly = monthTotals(lyK);
+  const chg = (a, b) => b ? ((a - b) / b * 100 >= 0 ? '+' : '−') + Math.abs(Math.round((a - b) / b * 100)) + '%' : '—';
+  const byC = {};
+  cur.list.forEach(i => { const n = custName(i); byC[n] = byC[n] || {t: 0, n: 0}; byC[n].t += i.total; byC[n].n++; });
+  const custs = Object.entries(byC).sort((a, b) => b[1].t - a[1].t);
+  const top = custs[0];
+  const months12 = [];
+  for (let i = 11; i >= 0; i--) { const d = new Date(Date.UTC(y, m - 1 - i, 1)); months12.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`); }
+  const tot12 = months12.map(monthTotals), max = Math.max(1, ...tot12.map(x => x.total));
+  const latest = S.data.invoices.slice(-6).reverse();
+  const seqs = cur.list.filter(i => i.seq).map(i => i.seq);
+  return `<header class="top"><div><h1>${t('Dashboard', 'සාරාංශය')}</h1><p>${ymLabel(k)} · all figures in LKR<span class="si">සියලු අගයන් රුපියල් වලින්</span></p></div>
+    <div class="filters"><label class="f">${t('Month', 'මාසය')}<select id="dashMonth">${monthOptions(k)}</select></label>
+    <a class="btn pri" href="#new">+ New order<span class="si">+ නව ඇණවුම</span></a></div></header>
+  <section class="grid4" aria-label="Key figures">
+    <div class="card kpi"><div class="lab">${t('Sales (incl. VAT)', 'විකුණුම් (වැට් සහිතව)')}</div><div class="val num">${fmt0(cur.total)}</div><div class="sub num">${chg(cur.total, prev.total)} vs ${MON[+prevK.slice(5) - 1]} · ${chg(cur.total, ly.total)} vs ${MON[m - 1]} ${String(y - 1).slice(2)}</div></div>
+    <div class="card kpi"><div class="lab">${t('Sales (ex VAT)', 'විකුණුම් (වැට් රහිතව)')}</div><div class="val num">${fmt0(cur.sub)}</div><div class="sub num">VAT: ${fmt0(cur.vat)}</div></div>
+    <div class="card kpi"><div class="lab">${t('Invoices', 'ඉන්වොයිස් ගණන')}</div><div class="val num">${cur.n}</div><div class="sub num">${seqs.length ? 'No. ' + Math.min(...seqs) + ' – ' + Math.max(...seqs) : '—'} · ${cur.cx} cancelled</div></div>
+    <div class="card kpi"><div class="lab">${t('Top customer', 'ප්‍රධාන පාරිභෝගිකයා')}</div><div style="font-family:'Space Grotesk';font-size:20px;font-weight:600;margin-top:8px">${top ? esc(top[0]) : '—'}</div><div class="sub">${top ? pct(top[1].t, cur.total) + '% of sales · ' + top[1].n + ' invoices' : ''}</div></div>
+  </section>
+  <section class="card" aria-label="Monthly sales">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2>${t('Monthly sales — last 12 months', 'මාසික විකුණුම් — පසුගිය මාස 12')}</h2>
+    <span class="small muted" style="display:flex;gap:16px;flex-wrap:wrap"><span><span style="display:inline-block;width:10px;height:10px;background:var(--teal);margin-right:6px"></span>Ex VAT<span class="si">වැට් රහිතව</span></span><span><span style="display:inline-block;width:10px;height:10px;background:#9CC9C4;margin-right:6px"></span>VAT<span class="si">වැට්</span></span></span></div>
+    <div class="bars" role="img" aria-label="Monthly sales for the last 12 months">${tot12.map((x, i) => `<div class="bar" title="${ymLabel(months12[i])}: ${fmt0(x.total)}"><span style="height:${x.vat / max * 180}px;background:#9CC9C4"></span><span style="height:${x.sub / max * 180}px;background:${months12[i] === k ? 'var(--navy)' : 'var(--teal)'};border-radius:0"></span></div>`).join('')}</div>
+    <div class="blab num">${months12.map(k2 => `<span>${MON[+k2.slice(5) - 1]}<span class="si">${MON_SI[+k2.slice(5) - 1]}</span><span style="display:block;font-size:11px">${(monthTotals(k2).total / 1e6).toFixed(1)}m</span></span>`).join('')}</div>
+  </section>
+  <div class="grid2">
+    <section class="card" aria-label="By customer"><h2>${t('By customer — ' + MONTH_FULL[m - 1], 'පාරිභෝගිකයා අනුව')}</h2>
+      ${custs.length ? custs.map(([n, v]) => `<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>${esc(n)}</span><span class="num">${fmt0(v.t)} · ${pct(v.t, cur.total)}%</span></div><div class="meter"><div style="width:${pct(v.t, cur.total)}%"></div></div></div>`).join('') : '<p class="muted">No orders this month.</p>'}
+    </section>
+    <section class="card" aria-label="Latest invoices"><div style="display:flex;justify-content:space-between;gap:12px"><h2>${t('Latest invoices', 'නවතම ඉන්වොයිස්')}</h2><a href="#log" class="small" style="text-align:right">${t('Open sales log', 'විකුණුම් ලේඛනය බලන්න')}</a></div>
+      <table class="num" style="margin-top:10px"><thead><tr><th>${t('Date', 'දිනය')}</th><th>${t('Inv', 'අංකය')}</th><th>${t('Customer', 'පාරිභෝගිකයා')}</th><th class="r">${t('Total', 'එකතුව')}</th></tr></thead>
+      <tbody>${latest.map(i => `<tr class="click${i.status === 'Cancelled' ? ' cx' : ''}" data-inv="${esc(i.id)}"><td>${dShort(i.date)}</td><td>${esc(i.invNo)}</td><td>${esc(custName(i))}</td><td class="r">${fmt2(i.total)}</td></tr>`).join('')}</tbody></table>
+    </section>
+  </div>`;
+}
+
+/* =================== new order =================== */
+function blankDraft() { return {date: todaySL(), customer: '', branch: '', vat: true, note: '', lines: [{item: '', qty: '', rate: '', fromList: false}], clientRef: uid()}; }
+function viewNew() {
+  if (!S.draft) S.draft = blankDraft();
+  const d = S.draft, custs = S.data.customers.filter(c => c.on);
+  const c = custs.find(x => x.name === d.customer);
+  const pt = c ? priceTable(c.name) : [];
+  const items = c ? pt.map(p => p.item).concat(allItems().filter(i => !pt.some(p => p.item === i))) : allItems();
+  let sub = 0; d.lines.forEach(l => { sub = r2(sub + r2((+l.qty || 0) * (+l.rate || 0))); });
+  const vat = d.vat ? r2(sub * S.data.vatRate) : 0, total = r2(sub + vat);
+  const seq = nextSeq();
+  const last = c ? active().filter(i => i.customer === c.name && i.source !== undefined).slice(-1)[0] : null;
+  const curMonth = ym(d.date || todaySL());
+  const custMonth = c ? active().filter(i => i.customer === c.name && ym(i.date) === curMonth).reduce((s, i) => s + i.total, 0) : 0;
+  const monthNow = monthTotals(curMonth).total;
+  const warn = d.lines.filter(l => l.item && l.rate !== '' && c && priceFor(c.name, l.item, d.date) && Math.abs(priceFor(c.name, l.item, d.date).rate - +l.rate) > 0.001);
+  const noPrice = d.lines.filter(l => l.item && c && !priceFor(c.name, l.item, d.date));
+  return `<header class="top"><div><h1>${t('New order / invoice', 'නව ඇණවුම / ඉන්වොයිසිය')}</h1><p>${t('Replaces one block of lines in the handwritten book', 'අතින් ලියන පොතේ සටහන වෙනුවට මෙය භාවිතා කරන්න')}</p></div>
+    <span class="pill" style="background:var(--warn);color:var(--warnink);font-size:13px;font-weight:600;border-radius:12px;padding:6px 12px">Not saved yet<span class="si">තවම සුරැකී නැත</span></span></header>
+  <div class="row"><form class="card grow" id="orderForm" style="display:flex;flex-direction:column;gap:22px" novalidate>
+    <fieldset style="border:0;padding:0;margin:0" class="fgrid"><legend style="font-weight:600;font-size:16px;margin-bottom:12px">1 · ${t('Order details', 'ඇණවුම් විස්තර')}</legend>
+      <label class="f">${t('Date', 'දිනය')}<input type="date" id="o_date" value="${esc(d.date)}" max="${todaySL()}" required></label>
+      <label class="f">${t('A/N (auto)', 'ගිණුම් අංකය (ස්වයංක්‍රීය)')}<input readonly value="${seq}"></label>
+      <label class="f">${t('Invoice no. (auto)', 'ඉන්වොයිස් අංකය (ස්වයංක්‍රීය)')}<input readonly value="${esc(invNoFor(d.date || todaySL(), seq))}"></label>
+      <label class="f">${t('VAT', 'වැට්')}<select id="o_vat"><option value="1"${d.vat ? ' selected' : ''}>18%</option><option value="0"${!d.vat ? ' selected' : ''}>No VAT</option></select></label>
+      <label class="f span2">${t('Customer', 'පාරිභෝගිකයා')}<select id="o_cust" required><option value="">— choose —</option>${custs.map(x => `<option${x.name === d.customer ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+      ${c && c.branchList.length ? `<label class="f">${t('Branch', 'ශාඛාව')}<select id="o_branch"><option value="">—</option>${c.branchList.map(b => `<option${b === d.branch ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select></label>` : ''}
+      <label class="f ${c && c.branchList.length ? '' : 'span2'}">${t('Reference / note (optional)', 'යොමුව / සටහන (අවශ්‍ය නම් පමණක්)')}<input id="o_note" value="${esc(d.note)}" maxlength="300"></label>
+    </fieldset>
+    <section aria-label="Items">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px"><h2>2 · ${t('Items', 'අයිතම')}</h2>
+        ${c ? `<button type="button" class="btn out" data-act="repeat"${last ? '' : ' disabled'}>${t('Repeat last order', 'පෙර ඇණවුම නැවත දමන්න')}</button>` : ''}</div>
+      <datalist id="itemList">${items.map(i => `<option value="${esc(i)}">`).join('')}</datalist>
+      <div style="overflow-x:auto"><table class="num lines" style="min-width:600px"><thead><tr><th>${t('Item', 'අයිතමය')}</th><th class="r" style="width:130px">${t('Qty', 'ප්‍රමාණය')}</th><th class="r" style="width:130px">${t('Rate', 'ඒකක මිල')}</th><th class="r" style="width:150px">${t('Amount', 'මුදල')}</th><th style="width:44px"></th></tr></thead>
+      <tbody>${d.lines.map((l, n) => {
+        const p = c && l.item ? priceFor(c.name, l.item, d.date) : null;
+        const hint = !l.item ? '' : !p ? `<div class="hint w">Not in price list<span class="si">මිල ලැයිස්තුවේ නැත</span></div>` :
+          Math.abs(p.rate - +l.rate) > 0.001 && l.rate !== '' ? `<div class="hint w">List: ${fmt2(p.rate)}<span class="si">ලැයිස්තු මිල</span></div>` : `<div class="hint">From price list<span class="si">මිල ලැයිස්තුවෙන්</span></div>`;
+        return `<tr><td><input list="itemList" data-l="${n}" data-k="item" value="${esc(l.item)}" aria-label="Item, line ${n + 1}" placeholder="Type or pick"></td>
+          <td class="r"><input data-l="${n}" data-k="qty" inputmode="decimal" value="${esc(l.qty)}" aria-label="Quantity, line ${n + 1}" style="text-align:right"></td>
+          <td class="r"><input data-l="${n}" data-k="rate" inputmode="decimal" value="${esc(l.rate)}" aria-label="Rate, line ${n + 1}" style="text-align:right">${hint}</td>
+          <td class="r" style="padding-top:18px" id="amt_${n}">${fmt2(r2((+l.qty || 0) * (+l.rate || 0)))}</td>
+          <td><button type="button" class="x" data-act="rmline" data-l="${n}" aria-label="Remove line ${n + 1}">×</button></td></tr>`; }).join('')}</tbody></table></div>
+      <button type="button" class="btn" data-act="addline" style="margin-top:12px;border-style:dashed;text-align:left">+ Add item<span class="si">+ අයිතමයක් එක් කරන්න</span></button>
+    </section>
+    <div style="display:flex;justify-content:flex-end"><dl class="kv num" style="min-width:300px;font-size:15px">
+      <dt>${t('Subtotal', 'උප එකතුව')}</dt><dd id="o_sub">${fmt2(sub)}</dd>
+      <dt>${t('VAT ' + (d.vat ? '18%' : '0%'), 'වැට්')}</dt><dd id="o_vatamt">${fmt2(vat)}</dd>
+      <dt style="font-weight:700;color:var(--ink);border-top:1px solid var(--bd);padding-top:8px">${t('Total (LKR)', 'මුළු එකතුව (රු.)')}</dt><dd style="font-weight:700;font-size:20px;border-top:1px solid var(--bd);padding-top:8px" id="o_total">${fmt2(total)}</dd></dl></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;border-top:1px solid var(--line2);padding-top:18px">
+      <button type="button" class="btn" data-act="clear">${t('Clear', 'මකන්න')}</button>
+      <button type="submit" class="btn pri">${t('Save order', 'ඇණවුම සුරකින්න')}</button></div>
+  </form>
+  <aside class="side-col">
+    ${c ? `<section class="card"><h2 style="font-size:15px;margin-bottom:12px">${esc(c.name)}</h2><dl class="kv num">
+      <dt>${t('Last order', 'පෙර ඇණවුම')}</dt><dd>${last ? dShort(last.date) + ' · ' + esc(last.invNo) : '—'}</dd>
+      <dt>${t('Last total', 'පෙර එකතුව')}</dt><dd>${last ? fmt2(last.total) : '—'}</dd>
+      <dt>${t(MONTH_FULL[+curMonth.slice(5) - 1] + ' sales', 'මාසයේ විකුණුම්')}</dt><dd>${fmt2(custMonth)}</dd>
+      <dt>${t('Items with prices', 'මිල ඇති අයිතම')}</dt><dd>${pt.length}</dd></dl></section>` : ''}
+    <section class="tip"><h2 style="font-size:15px;margin-bottom:8px">${t('Checks before saving', 'සුරැකීමට පෙර පරීක්ෂාව')}</h2>
+      <p style="margin:0">${!c ? 'Choose a customer first.' : warn.length || noPrice.length ? `<strong style="color:var(--bad)">${warn.length + noPrice.length} item(s) differ from the price list</strong> — please check.` : 'All rates match the price list ✓'}<span class="si">${!c ? 'පළමුව පාරිභෝගිකයා තෝරන්න' : warn.length || noPrice.length ? 'මිල ලැයිස්තුවට නොගැළපේ — පරීක්ෂා කරන්න' : 'මිල, මිල ලැයිස්තුවට ගැළපේ'}</span></p>
+      <p style="margin:8px 0 0">Month total after saving: <strong class="num" id="o_after" data-base="${monthNow}">${fmt2(monthNow + total)}</strong><span class="si">සුරැකීමෙන් පසු මාසයේ එකතුව</span></p>
+      <p style="margin:8px 0 0" class="small muted">The final invoice number is given when you save (two people may save at once).<span class="si">අවසන් අංකය සුරකින විට ලැබේ.</span></p></section>
+  </aside></div>`;
+}
+function draftFromForm() {
+  const d = S.draft; if (!d || !$('#orderForm')) return;
+  d.date = $('#o_date').value; d.vat = $('#o_vat').value === '1'; d.note = $('#o_note').value;
+  if ($('#o_branch')) d.branch = $('#o_branch').value;
+}
+function onOrderInput(e) {
+  const el = e.target, d = S.draft;
+  if (el.dataset.l !== undefined && el.dataset.k) {
+    const l = d.lines[+el.dataset.l]; l[el.dataset.k] = el.value;
+    if (el.dataset.k === 'item') {
+      if (e.type === 'change') {
+        const p = d.customer && priceFor(d.customer, el.value, d.date);
+        if (p) l.rate = String(p.rate);
+        rerenderKeepFocus(el);
+      }
+    } else updateOrderTotals();
+    return;
+  }
+  draftFromForm();
+  if (el.id === 'o_cust') {
+    d.customer = el.value; d.branch = '';
+    const c = S.data.customers.find(x => x.name === d.customer); if (c) d.vat = c.vat;
+    d.lines.forEach(l => { const p = l.item && priceFor(d.customer, l.item, d.date); if (p) l.rate = String(p.rate); });
+  }
+  if (e.type === 'change') rerenderKeepFocus();
+}
+function orderSums() {
+  const d = S.draft; let sub = 0;
+  d.lines.forEach(l => { sub = r2(sub + r2((+l.qty || 0) * (+l.rate || 0))); });
+  const vat = d.vat ? r2(sub * S.data.vatRate) : 0;
+  return {sub, vat, total: r2(sub + vat)};
+}
+function updateOrderTotals() {          // update numbers in place, so typing is never interrupted
+  const d = S.draft;
+  d.lines.forEach((l, n) => { const c = $('#amt_' + n); if (c) c.textContent = fmt2(r2((+l.qty || 0) * (+l.rate || 0))); });
+  const s = orderSums();
+  if ($('#o_sub')) { $('#o_sub').textContent = fmt2(s.sub); $('#o_vatamt').textContent = fmt2(s.vat); $('#o_total').textContent = fmt2(s.total); }
+  const af = $('#o_after'); if (af) af.textContent = fmt2(+af.dataset.base + s.total);
+}
+function focusKey(el) {
+  if (!el || el === document.body) return null;
+  if (el.id) return '#' + el.id;
+  if (el.dataset && el.dataset.k) return `[data-l="${el.dataset.l}"][data-k="${el.dataset.k}"]`;
+  return null;
+}
+function rerenderKeepFocus() {
+  setTimeout(() => {                    // wait until focus has moved to the next field, then redraw and put it back
+    const key = focusKey(document.activeElement);
+    render();
+    const again = key && $(key);
+    if (again) { again.focus(); if (again.select && again.tagName === 'INPUT') try { again.select(); } catch (e) {} }
+  }, 0);
+}
+function repeatLast() {
+  const d = S.draft, last = active().filter(i => i.customer === d.customer).slice(-1)[0];
+  if (!last) return;
+  d.branch = last.branch || d.branch;
+  d.lines = (S.data.byInv[last.id] || []).filter(l => l.qty).map(l => { const p = priceFor(d.customer, l.item, d.date); return {item: l.item, qty: String(l.qty), rate: String(p ? p.rate : l.rate)}; });
+  if (!d.lines.length) d.lines = [{item: '', qty: '', rate: ''}];
+  render(); toast('Copied the last order. Check the quantities.');
+}
+async function saveOrder(btn) {
+  draftFromForm();
+  const d = S.draft;
+  const lines = d.lines.filter(l => l.item || l.qty);
+  if (!d.customer) return toast('Choose a customer. / පාරිභෝගිකයා තෝරන්න.', true);
+  if (!lines.length) return toast('Add at least one item.', true);
+  for (const l of lines) {
+    if (!l.item) return toast('An item name is missing.', true);
+    if (!(+l.qty > 0)) return toast('Quantity missing for ' + l.item + '.', true);
+    if (l.rate === '' || !(+l.rate >= 0)) return toast('Rate missing for ' + l.item + '.', true);
+  }
+  run(btn, async () => {
+    const j = await api('saveInvoice', {invoice: {date: d.date, customer: d.customer, branch: d.branch, vat: d.vat, note: d.note, clientRef: d.clientRef,
+      lines: lines.map(l => ({item: l.item.trim(), qty: +l.qty, rate: +l.rate}))}});
+    S.draft = null;
+    await refresh().catch(() => {});
+    openModal(`<h2>${t('Order saved', 'ඇණවුම සුරැකිණි')}</h2><p style="margin:0;font-size:18px">Invoice <strong>${esc(j.invoice.invNo)}</strong> · ${esc(j.invoice.customer)} · <strong class="num">${fmt2(j.invoice.total)}</strong></p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-act="close" data-go="log">${t('Open sales log', 'විකුණුම් ලේඛනය')}</button><button class="btn pri" data-act="close" data-go="new">${t('New order', 'නව ඇණවුම')}</button></div>`);
+  });
+}
+
+/* =================== sales log =================== */
+function filteredLog() {
+  const f = S.logF, q = f.q.trim().toLowerCase();
+  return S.data.invoices.filter(i => (f.month === 'all' || ym(i.date) === f.month) && (!f.cust || i.customer === f.cust) &&
+    (!f.status || i.status === f.status) &&
+    (!q || [i.invNo, i.customer, i.branch, i.note, ...(S.data.byInv[i.id] || []).map(l => l.item)].join(' ').toLowerCase().includes(q)));
+}
+function viewLog() {
+  const f = S.logF, list = filteredLog();
+  const groups = {};
+  list.forEach(i => (groups[ym(i.date)] = groups[ym(i.date)] || []).push(i));
+  const keys = Object.keys(groups).sort().reverse();
+  const custs = [...new Set(S.data.invoices.map(i => i.customer).filter(Boolean))].sort();
+  const rows = keys.map(k => {
+    const g = groups[k], act = g.filter(i => i.status !== 'Cancelled');
+    let run = 0; const mtd = {};
+    S.data.invoices.filter(i => ym(i.date) === k && i.status !== 'Cancelled').forEach(i => { run += i.total; mtd[i.id] = run; });
+    return `<tr class="month"><td colspan="5">${ymLabel(k)} · ${act.length} invoices</td><td class="r">${fmt2(act.reduce((s, i) => s + i.subtotal, 0))}</td><td class="r">${fmt2(act.reduce((s, i) => s + i.vat, 0))}</td><td class="r">${fmt2(act.reduce((s, i) => s + i.total, 0))}</td><td></td><td></td></tr>` +
+      g.slice().reverse().map(i => {
+        const ls = S.data.byInv[i.id] || [];
+        const items = ls.map(l => l.item).join(' + ');
+        const qty = ls.length ? ls[0].qty : '';
+        const st = i.status === 'Cancelled' ? '<span class="pill no">Cancelled</span>' : i.status === 'Opening' ? '<span class="pill book">Brought fwd</span>' : i.source === 'Book' ? '<span class="pill book">From book</span>' : '<span class="pill ok">Saved</span>';
+        return `<tr class="click${i.status === 'Cancelled' ? ' cx' : ''}" data-inv="${esc(i.id)}"><td>${dShort(i.date)}</td><td>${esc(i.invNo)}</td><td>${esc(custName(i))}</td><td style="max-width:260px;white-space:normal">${esc(items)}${i.note && /^CHECK/.test(i.note) ? ' <span class="pill no" title="' + esc(i.note) + '">check</span>' : ''}</td><td class="r">${qty ? fmtQ(qty) : ''}</td><td class="r">${fmt2(i.subtotal)}</td><td class="r">${fmt2(i.vat)}</td><td class="r">${fmt2(i.total)}</td><td class="r">${i.status === 'Cancelled' ? '' : fmt2(mtd[i.id])}</td><td>${st}</td></tr>`;
+      }).join('');
+  }).join('');
+  return `<header class="top"><div><h1>${t('Sales log', 'විකුණුම් ලේඛනය')}</h1><p>${t('Every invoice, newest first — the digital version of the book', 'සියලු ඉන්වොයිස්, නවතම ඒවා මුලින්')}</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="csv">${t('Export CSV', 'CSV ලෙස බාගන්න')}</button><a class="btn pri" href="#new">+ New order<span class="si">+ නව ඇණවුම</span></a></div></header>
+  <div class="card filters" role="search" style="padding:14px">
+    <label class="f">${t('Month', 'මාසය')}<select id="f_month">${monthOptions(f.month, true)}</select></label>
+    <label class="f">${t('Customer', 'පාරිභෝගිකයා')}<select id="f_cust"><option value="">All customers</option>${custs.map(c => `<option${c === f.cust ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+    <label class="f">${t('Status', 'තත්ත්වය')}<select id="f_status"><option value="">All</option><option${f.status === 'Active' ? ' selected' : ''}>Active</option><option${f.status === 'Cancelled' ? ' selected' : ''}>Cancelled</option></select></label>
+    <label class="f wide">${t('Search', 'සොයන්න')}<input type="search" id="f_q" value="${esc(f.q)}" placeholder="Invoice no., item, customer"></label></div>
+  <div class="card flat"><table class="num log" style="min-width:980px"><thead><tr><th>${t('Date', 'දිනය')}</th><th>${t('Inv', 'අංකය')}</th><th>${t('Customer', 'පාරිභෝගිකයා')}</th><th>${t('Items', 'අයිතම')}</th><th class="r">${t('Qty', 'ප්‍රමාණය')}</th><th class="r">${t('Ex VAT', 'වැට් රහිතව')}</th><th class="r">${t('VAT', 'වැට්')}</th><th class="r">${t('Total', 'එකතුව')}</th><th class="r">${t('Month to date', 'මාසයේ මේ දක්වා')}</th><th>${t('Status', 'තත්ත්වය')}</th></tr></thead>
+  <tbody>${rows || '<tr><td colspan="10" class="muted">Nothing matches.</td></tr>'}</tbody></table></div>
+  <p class="small muted" style="margin:0">Click a row to see the items or cancel it. A cancelled order stays in the log, struck through and left out of totals.<span class="si">ඇණවුමක් බැලීමට හෝ අවලංගු කිරීමට පේළිය ක්ලික් කරන්න.</span></p>`;
+}
+function showInvoice(id) {
+  const i = S.data.invoices.find(x => x.id === id); if (!i) return;
+  const ls = S.data.byInv[id] || [];
+  openModal(`<div style="display:flex;justify-content:space-between;gap:10px"><h2>Invoice ${esc(i.invNo)}</h2><button class="x" data-act="close" aria-label="Close">×</button></div>
+    <dl class="kv"><dt>${t('Date', 'දිනය')}</dt><dd>${dShort(i.date)}</dd><dt>${t('Customer', 'පාරිභෝගිකයා')}</dt><dd>${esc(custName(i))}</dd>
+      <dt>Entered by</dt><dd>${esc(i.createdBy || '')}${i.createdAt && i.source !== 'Book' ? '<br><span class="small muted">' + when(i.createdAt, TZ_SL) + ' SL</span>' : ''}</dd>
+      ${i.note ? `<dt>Note</dt><dd style="white-space:normal">${esc(i.note)}</dd>` : ''}
+      ${i.status === 'Cancelled' ? `<dt>Cancelled</dt><dd style="white-space:normal">${esc(i.cancelReason)}${i.cancelledBy ? ' — ' + esc(i.cancelledBy) : ''}</dd>` : ''}</dl>
+    <table class="num"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+    <tbody>${ls.map(l => `<tr><td>${esc(l.item)}</td><td class="r">${l.qty ? fmtQ(l.qty) : ''}</td><td class="r">${l.rate ? fmt2(l.rate) : ''}</td><td class="r">${fmt2(l.amount)}</td></tr>`).join('')}
+    <tr><td colspan="3">Subtotal</td><td class="r">${fmt2(i.subtotal)}</td></tr><tr><td colspan="3">VAT</td><td class="r">${fmt2(i.vat)}</td></tr><tr><td colspan="3"><strong>Total</strong></td><td class="r"><strong>${fmt2(i.total)}</strong></td></tr></tbody></table>
+    ${i.status === 'Active' ? `<form id="cxForm" style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line2);padding-top:14px">
+      <label class="f">${t('Cancel this order — reason', 'මෙම ඇණවුම අවලංගු කරන්න — හේතුව')}<input id="cxReason" required maxlength="200" placeholder="e.g. entered twice"></label>
+      <div style="text-align:right"><button class="btn" type="submit" style="border-color:#C9573A;color:#8A2E0C">${t('Cancel order', 'අවලංගු කරන්න')}</button></div></form>` : ''}`);
+  const f = $('#cxForm');
+  if (f) f.onsubmit = e => { e.preventDefault(); const reason = $('#cxReason').value.trim(); if (!reason) return toast('Please give a reason.', true);
+    run(e.submitter, async () => { await api('cancelInvoice', {id, reason}); closeModal(); await refresh(); toast('Order ' + i.invNo + ' cancelled.'); }); };
+}
+function exportCsv() {
+  const list = filteredLog();
+  const rows = [['Date', 'A/N', 'Invoice', 'Customer', 'Branch', 'Item', 'Qty', 'Rate', 'Line amount', 'Ex VAT', 'VAT', 'Total', 'Status', 'Entered by', 'Note']];
+  list.forEach(i => { const ls = S.data.byInv[i.id] || [{}]; ls.forEach((l, n) => rows.push([i.date, i.seq || '', i.invNo, i.customer, i.branch, l.item || '', l.qty || '', l.rate || '', l.amount || '',
+    n ? '' : i.subtotal, n ? '' : i.vat, n ? '' : i.total, i.status, i.createdBy, i.note])); });
+  const csv = rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv'}));
+  a.download = `AMD-sales-${S.logF.month === 'all' ? 'all' : S.logF.month}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* =================== reports =================== */
+function viewReports() {
+  const years = [...new Set(S.data.invoices.map(i => i.date.slice(0, 4)))].sort();
+  const R = S.rep; if (!R.year || !years.includes(R.year)) R.year = years[years.length - 1];
+  const y = R.year, py = String(+y - 1);
+  const inYear = yr => active().filter(i => i.date.slice(0, 4) === yr);
+  let body = '';
+  if (R.tab === 'month') {
+    let a = 0, b = 0;
+    const rows = MON.map((mn, m) => {
+      const k = `${y}-${String(m + 1).padStart(2, '0')}`, kp = `${py}-${String(m + 1).padStart(2, '0')}`;
+      const cur = monthTotals(k), prev = monthTotals(kp);
+      if (!cur.total && !prev.total) return '';
+      a += cur.sub; b += prev.sub;
+      const ch = prev.sub && cur.sub ? (cur.sub - prev.sub) / prev.sub * 100 : null;
+      return `<tr><td>${mn}<span class="si">${MON_SI[m]}</span></td><td class="r">${prev.sub ? fmt0(prev.sub) : '—'}</td><td class="r">${cur.sub ? fmt0(cur.sub) : '—'}</td><td class="r">${cur.vat ? fmt0(cur.vat) : '—'}</td><td class="r">${cur.total ? fmt0(cur.total) : '—'}</td><td class="r" style="color:${ch == null ? 'inherit' : ch >= 0 ? 'var(--up)' : 'var(--bad)'}">${ch == null ? '—' : (ch >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round(ch)) + '%'}</td></tr>`;
+    }).join('');
+    body = `<section class="card flat"><table class="num"><caption style="text-align:left;padding:16px 12px 8px;font-weight:600;font-size:16px">${t('Sales by month — ' + y + ' vs ' + py, 'මාසය අනුව විකුණුම්')}</caption>
+      <thead><tr><th>${t('Month', 'මාසය')}</th><th class="r">${py} ex VAT</th><th class="r">${y} ex VAT</th><th class="r">${y} VAT</th><th class="r">${y} total</th><th class="r">${t('Change (ex VAT)', 'වෙනස')}</th></tr></thead>
+      <tbody>${rows}<tr style="border-top:2px solid var(--bd);font-weight:700"><td>Total</td><td class="r">${fmt0(b)}</td><td class="r">${fmt0(a)}</td><td class="r">${fmt0(inYear(y).reduce((s, i) => s + i.vat, 0))}</td><td class="r">${fmt0(inYear(y).reduce((s, i) => s + i.total, 0))}</td><td></td></tr></tbody></table>
+      <p class="small muted" style="margin:0;padding:12px">Change compares sales without VAT, so years with and without VAT can be compared fairly. Only months with sales in either year are shown.</p></section>`;
+  } else if (R.tab === 'cust' || R.tab === 'prod') {
+    const agg = {}, list = inYear(y);
+    if (R.tab === 'cust') list.forEach(i => { const k = i.customer || '—'; agg[k] = agg[k] || {n: 0, sub: 0, tot: 0}; agg[k].n++; agg[k].sub += i.subtotal; agg[k].tot += i.total; });
+    else list.forEach(i => (S.data.byInv[i.id] || []).forEach(l => { const k = l.item; agg[k] = agg[k] || {n: 0, q: 0, sub: 0}; agg[k].n++; agg[k].q += l.qty; agg[k].sub += l.amount; }));
+    const tot = Object.values(agg).reduce((s, v) => s + v.sub, 0);
+    const rows = Object.entries(agg).sort((p, q) => q[1].sub - p[1].sub);
+    body = `<section class="card flat"><table class="num"><caption style="text-align:left;padding:16px 12px 8px;font-weight:600;font-size:16px">${R.tab === 'cust' ? t('Sales by customer — ' + y, 'පාරිභෝගිකයා අනුව විකුණුම්') : t('Sales by product — ' + y, 'අයිතමය අනුව විකුණුම්')}</caption>
+      <thead><tr><th>${R.tab === 'cust' ? t('Customer', 'පාරිභෝගිකයා') : t('Item', 'අයිතමය')}</th><th class="r">${R.tab === 'cust' ? t('Invoices', 'ඉන්වොයිස්') : t('Units', 'ඒකක')}</th><th class="r">${t('Ex VAT', 'වැට් රහිතව')}</th><th class="r">%</th>${R.tab === 'cust' ? `<th class="r">${t('Incl. VAT', 'වැට් සහිතව')}</th>` : ''}</tr></thead>
+      <tbody>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${R.tab === 'cust' ? v.n : fmtQ(v.q)}</td><td class="r">${fmt0(v.sub)}</td><td class="r">${pct(v.sub, tot)}%</td>${R.tab === 'cust' ? `<td class="r">${fmt0(v.tot)}</td>` : ''}</tr>`).join('')}
+      <tr style="border-top:2px solid var(--bd);font-weight:700"><td>Total</td><td></td><td class="r">${fmt0(tot)}</td><td></td>${R.tab === 'cust' ? `<td class="r">${fmt0(list.reduce((s, i) => s + i.total, 0))}</td>` : ''}</tr></tbody></table>
+      ${R.tab === 'prod' ? '<p class="small muted" style="margin:0;padding:12px">Product figures are line amounts before VAT. A few book entries have no item breakdown (for example the December 2024 brought-forward total) and are not in this table.</p>' : ''}</section>`;
+  } else {
+    const rows = MON.map((mn, m) => { const k = `${y}-${String(m + 1).padStart(2, '0')}`, c = monthTotals(k); if (!c.total) return '';
+      const vatInv = c.list.filter(i => i.vat > 0);
+      return `<tr><td>${mn}<span class="si">${MON_SI[m]}</span></td><td class="r">${fmt2(vatInv.reduce((s, i) => s + i.subtotal, 0))}</td><td class="r">${fmt2(c.vat)}</td><td class="r">${fmt2(c.list.filter(i => !i.vat).reduce((s, i) => s + i.subtotal, 0))}</td><td class="r">${fmt2(c.total)}</td><td class="r">${vatInv.length} / ${c.list.length}</td></tr>`; }).join('');
+    body = `<section class="card flat"><table class="num"><caption style="text-align:left;padding:16px 12px 8px;font-weight:600;font-size:16px">${t('VAT summary — ' + y, 'වැට් සාරාංශය')}</caption>
+      <thead><tr><th>${t('Month', 'මාසය')}</th><th class="r">Sales with VAT (ex VAT)</th><th class="r">VAT 18%</th><th class="r">Sales without VAT</th><th class="r">Total</th><th class="r">Invoices with VAT</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="small muted" style="margin:0;padding:12px">For the accountant. VAT appears from February 2026 in the book.</p></section>`;
+  }
+  const tab = (k, en, si) => `<button role="tab" aria-selected="${R.tab === k}" class="${R.tab === k ? 'on' : ''}" data-tab="${k}">${t(en, si)}</button>`;
+  return `<header class="top"><div><h1>${t('Reports', 'වාර්තා')}</h1><p>${t('Compare like for like — VAT shown separately', 'වැට් වෙනම පෙන්වයි')}</p></div>
+    <div class="filters"><label class="f">${t('Year', 'වර්ෂය')}<select id="repYear">${years.slice().reverse().map(x => `<option${x === y ? ' selected' : ''}>${x}</option>`).join('')}</select></label><button class="btn" data-act="print">${t('Print / PDF', 'මුද්‍රණය')}</button></div></header>
+  <div class="tabs" role="tablist" aria-label="Report type">${tab('month', 'By month', 'මාසය අනුව')}${tab('cust', 'By customer', 'පාරිභෝගිකයා අනුව')}${tab('prod', 'By product', 'අයිතමය අනුව')}${tab('vat', 'VAT summary', 'වැට් සාරාංශය')}</div>${body}`;
+}
+
+/* =================== customers & prices =================== */
+function viewCustomers() {
+  const cs = S.data.customers.slice().sort((a, b) => a.name.localeCompare(b.name));
+  if (!S.custSel || !cs.some(c => c.name === S.custSel)) S.custSel = cs[0] ? cs[0].name : '';
+  const c = cs.find(x => x.name === S.custSel);
+  const lastOf = n => { const l = S.data.invoices.filter(i => i.customer === n && i.status !== 'Cancelled').slice(-1)[0]; return l ? dShort(l.date) : '—'; };
+  const pt = c ? priceTable(c.name) : [];
+  const adm = isAdmin();
+  return `<header class="top"><div><h1>${t('Customers & price list', 'පාරිභෝගිකයින් සහ මිල ලැයිස්තුව')}</h1><p>${t('Rates here fill in automatically on new orders', 'මෙහි මිල ගණන් නව ඇණවුම් වලට ස්වයංක්‍රීයව යෙදේ')}</p></div>
+    ${adm ? `<button class="btn pri" data-act="newcust">+ New customer<span class="si">+ නව පාරිභෝගිකයෙක්</span></button>` : ''}</header>
+  <div class="row"><section class="card flat" style="flex:1 1 320px" aria-label="Customer list"><table class="num"><thead><tr><th>${t('Customer', 'පාරිභෝගිකයා')}</th><th>${t('Last order', 'අවසන් ඇණවුම')}</th></tr></thead>
+    <tbody>${cs.map(x => `<tr class="click" data-cust="${esc(x.name)}" style="${x.name === S.custSel ? 'background:var(--mint)' : ''}"><td><strong>${esc(x.name)}</strong>${x.branchList.length ? `<div class="small muted">Branches: ${esc(x.branchList.join(', '))}</div>` : ''}${!x.on ? ' <span class="pill no">Off</span>' : ''}</td><td>${lastOf(x.name)}</td></tr>`).join('')}</tbody></table></section>
+  ${c ? `<section class="card grow" style="display:flex;flex-direction:column;gap:16px" aria-label="Price list">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between"><div><h2 style="font-size:20px;font-family:'Space Grotesk'">${esc(c.name)}</h2><p class="small muted" style="margin:4px 0 0">${c.branchList.length ? 'Branches: ' + esc(c.branchList.join(' · ')) + ' · ' : ''}VAT ${c.vat ? '18%' : 'none'}${c.on ? '' : ' · turned off'}</p></div>
+    ${adm ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="editcust">${t('Edit details', 'විස්තර වෙනස් කරන්න')}</button><button class="btn out" data-act="addprice">${t('+ Add item price', '+ අයිතම මිලක් එක් කරන්න')}</button></div>` : ''}</div>
+    <div style="overflow-x:auto"><table class="num" style="min-width:560px"><thead><tr><th>${t('Item', 'අයිතමය')}</th><th class="r">${t('Current rate', 'වත්මන් මිල')}</th><th>${t('Since', 'සිට')}</th><th class="r">${t('Previous', 'පෙර මිල')}</th>${adm ? '<th><span style="position:absolute;left:-9999px">Actions</span></th>' : ''}</tr></thead>
+    <tbody>${pt.length ? pt.map(p => `<tr><td>${esc(p.item)}</td><td class="r"><strong>${fmt2(p.cur.rate)}</strong></td><td>${dShort(p.cur.fromDate)}</td><td class="r muted">${p.prev ? fmt2(p.prev.rate) : '—'}</td>${adm ? `<td><button class="btn sm" data-act="chgprice" data-item="${esc(p.item)}">Change</button></td>` : ''}</tr>`).join('') : `<tr><td colspan="5" class="muted">No prices yet.</td></tr>`}</tbody></table></div>
+    <div class="note"><strong>Changing a rate</strong> asks for the date it starts. Old orders keep the old rate; the change is recorded in the activity log.<span class="si">මිලක් වෙනස් කරන විට ආරම්භක දිනය ඇසේ. පැරණි ඇණවුම් පැරණි මිලෙන්ම පවතී.</span></div>
+    ${adm ? '' : `<p class="small muted" style="margin:0">Only admins can change rates.<span class="si">මිල වෙනස් කළ හැක්කේ පරිපාලකයින්ට පමණි.</span></p>`}
+    <p class="small muted" style="margin:0">Starting rates were read from the handwritten book: the date shown is the first time that rate appears in the book.</p>
+  </section>` : ''}</div>`;
+}
+function priceModal(item) {
+  const c = S.custSel;
+  openModal(`<h2>${item ? t('Change rate', 'මිල වෙනස් කරන්න') : t('Add item price', 'අයිතම මිලක් එක් කරන්න')} — ${esc(c)}</h2>
+    <form id="priceForm" style="display:flex;flex-direction:column;gap:12px">
+      <label class="f">${t('Item', 'අයිතමය')}<input id="p_item" list="allItems" value="${esc(item || '')}" ${item ? 'readonly' : ''} required></label>
+      <datalist id="allItems">${allItems().map(i => `<option value="${esc(i)}">`).join('')}</datalist>
+      <label class="f">${t('New rate (LKR, before VAT)', 'නව මිල (රු., වැට් රහිතව)')}<input id="p_rate" inputmode="decimal" required></label>
+      <label class="f">${t('Starts from', 'ආරම්භක දිනය')}<input id="p_from" type="date" value="${todaySL()}" required></label>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit">Save</button></div></form>`);
+  $('#priceForm').onsubmit = e => { e.preventDefault();
+    const price = {customer: c, item: $('#p_item').value.trim(), rate: +$('#p_rate').value, fromDate: $('#p_from').value};
+    if (!price.item || !(price.rate >= 0) || $('#p_rate').value === '') return toast('Fill in the item and rate.', true);
+    run(e.submitter, async () => { await api('setPrice', {price}); closeModal(); await refresh(); toast('Rate saved.'); }); };
+}
+function custModal(edit) {
+  const c = edit ? S.data.customers.find(x => x.name === S.custSel) : null;
+  openModal(`<h2>${edit ? 'Edit customer' : 'New customer'}</h2><form id="custForm" style="display:flex;flex-direction:column;gap:12px">
+    <label class="f">${t('Name', 'නම')}<input id="c_name" value="${esc(c ? c.name : '')}" ${c ? 'readonly' : ''} required></label>
+    <label class="f">${t('Branches (comma separated, optional)', 'ශාඛා (අවශ්‍ය නම්)')}<input id="c_br" value="${esc(c ? c.branchList.join(', ') : '')}"></label>
+    <label class="f">${t('VAT by default', 'සාමාන්‍යයෙන් වැට්')}<select id="c_vat"><option value="1"${!c || c.vat ? ' selected' : ''}>Yes — 18%</option><option value="0"${c && !c.vat ? ' selected' : ''}>No VAT</option></select></label>
+    ${c ? `<label class="f">${t('Status', 'තත්ත්වය')}<select id="c_on"><option value="1"${c.on ? ' selected' : ''}>Active</option><option value="0"${!c.on ? ' selected' : ''}>Turned off (hidden from new orders)</option></select></label>` : ''}
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit">Save</button></div></form>`);
+  $('#custForm').onsubmit = e => { e.preventDefault();
+    const customer = {name: $('#c_name').value.trim(), branches: $('#c_br').value, vatDefault: $('#c_vat').value === '1', active: $('#c_on') ? $('#c_on').value === '1' : true, originalName: c ? c.name : ''};
+    if (!customer.name) return toast('Name is missing.', true);
+    run(e.submitter, async () => { await api('saveCustomer', {customer}); S.custSel = customer.name; closeModal(); await refresh(); toast('Customer saved.'); }); };
+}
+
+/* =================== users & activity =================== */
+function viewUsers() {
+  const us = S.data.users || [];
+  const A = S.audit;
+  const who = S.auditUser || '';
+  const log = A ? A.filter(a => !who || a.userName === who).slice(0, 300) : null;
+  return `<header class="top"><div><h1>${t('Users & activity', 'පරිශීලකයින් සහ ක්‍රියාකාරකම්')}</h1><p>${t('Admins only. Each person signs in with their own PIN.', 'පරිපාලකයින්ට පමණි. සෑම කෙනෙක්ම තමන්ගේම PIN අංකයෙන් පිවිසේ.')}</p></div></header>
+  <div class="row"><section class="card flat grow" aria-label="Users"><table class="num" style="min-width:620px"><thead><tr><th>${t('Name', 'නම')}</th><th>${t('Role', 'භූමිකාව')}</th><th>${t('Last active', 'අවසන් වරට')}</th><th>${t('Status', 'තත්ත්වය')}</th><th><span style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
+    <tbody>${us.map(u => `<tr><td><strong>${esc(u.name)}</strong>${u.id === S.me.id ? ' <span class="small muted">(you)</span>' : ''}</td><td>${u.role === 'admin' ? 'Admin' : 'Staff'}</td><td>${u.lastActive ? when(u.lastActive, TZ_SL) + ' SL<div class="small muted">' + when(u.lastActive, TZ_MEL) + ' Melb</div>' : '—'}</td>
+      <td>${u.active ? '<span class="pill ok">Active</span>' : '<span class="pill no">Off</span>'}</td>
+      <td style="white-space:nowrap">${u.id === S.me.id ? `<button class="btn sm" data-act="mypin">Change PIN</button>` : `<button class="btn sm" data-act="resetpin" data-u="${esc(u.id)}">Reset PIN</button> <button class="btn sm" data-act="toggleuser" data-u="${esc(u.id)}">${u.active ? 'Turn off' : 'Turn on'}</button> <button class="btn sm" data-act="role" data-u="${esc(u.id)}">${u.role === 'admin' ? 'Make staff' : 'Make admin'}</button>`}</td></tr>`).join('')}</tbody></table></section>
+  <form class="card side-col" id="userForm" aria-label="Add user" style="gap:14px"><h2>${t('Add a user', 'පරිශීලකයෙකු එක් කරන්න')}</h2>
+    <label class="f">${t('Name', 'නම')}<input id="u_name" required maxlength="40"></label>
+    <label class="f">${t('Role', 'භූමිකාව')}<select id="u_role"><option value="staff">Staff — enter and view orders</option><option value="admin">Admin — everything, incl. users and rates</option></select></label>
+    <label class="f">${t('Starting PIN (4–6 digits)', 'ආරම්භක PIN අංකය (ඉලක්කම් 4–6)')}<input id="u_pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" required></label>
+    <button class="btn pri" type="submit">${t('Add user', 'එක් කරන්න')}</button></form></div>
+  <section class="card flat" aria-label="Activity log"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:16px 12px 6px"><h2>${t('Activity log', 'ක්‍රියාකාරකම් සටහන')}</h2>
+    <label class="small muted" style="display:flex;gap:8px;align-items:center">User<select id="a_user" style="width:auto"><option value="">Everyone</option>${us.map(u => `<option${u.name === who ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}</select></label></div>
+    ${log ? `<table class="num" style="min-width:760px"><thead><tr><th>${t('Sri Lanka time', 'ශ්‍රී ලංකා වේලාව')}</th><th>Melbourne time</th><th>${t('User', 'පරිශීලකයා')}</th><th>${t('Action', 'ක්‍රියාව')}</th><th>${t('Details', 'විස්තර')}</th></tr></thead>
+      <tbody>${log.map(a => `<tr><td>${when(a.at, TZ_SL)}</td><td>${when(a.at, TZ_MEL)}</td><td>${esc(a.userName)}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc([a.ref, a.details].filter(Boolean).join(' · '))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No activity yet.</td></tr>'}</tbody></table>`
+      : '<div class="loading">Loading activity…</div>'}
+    <p class="small muted" style="margin:0;padding:12px">Every save, change, cancel and sign-in is recorded and cannot be edited from the app.<span class="si">සෑම වෙනස්කමක්ම සටහන් වේ.</span></p></section>`;
+}
+async function loadAudit() { const j = await api('audit'); S.audit = j.audit; if (S.view === 'users') render(); }
+function pinModal(userId) {
+  const self = !userId;
+  openModal(`<h2>${self ? t('Change my PIN', 'මගේ PIN අංකය වෙනස් කරන්න') : 'Reset PIN — ' + esc((S.data.users.find(u => u.id === userId) || {}).name)}</h2>
+    <form id="pinForm" style="display:flex;flex-direction:column;gap:12px">
+      ${self ? `<label class="f">${t('Current PIN', 'වත්මන් PIN අංකය')}<input id="pin_old" type="password" inputmode="numeric" maxlength="6" required autocomplete="current-password"></label>` : ''}
+      <label class="f">${t('New PIN (4–6 digits)', 'නව PIN අංකය (ඉලක්කම් 4–6)')}<input id="pin_new" type="password" inputmode="numeric" maxlength="6" required autocomplete="new-password"></label>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit">Save</button></div></form>`);
+  $('#pinForm').onsubmit = e => { e.preventDefault(); const np = $('#pin_new').value;
+    if (!/^\d{4,6}$/.test(np)) return toast('PIN must be 4 to 6 digits.', true);
+    run(e.submitter, async () => {
+      if (self) await api('changeMyPin', {oldPin: $('#pin_old').value, newPin: np}); else await api('saveUser', {user: {id: userId, pin: np}});
+      closeModal(); toast('PIN saved.'); if (!self) loadAudit().catch(() => {});
+    }); };
+}
+
+/* =================== modal & events =================== */
+function openModal(html) {
+  $('#modal').innerHTML = `<div class="modal" data-act="backdrop"><div class="card" role="dialog" aria-modal="true">${html}</div></div>`;
+  const f = $('#modal input:not([readonly]), #modal button'); if (f) f.focus();
+}
+function closeModal() { $('#modal').innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').innerHTML) closeModal(); });
+
+function afterRender() {
+  const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+  on('#dashMonth', 'change', e => { S.month = e.target.value; render(); });
+  on('#repYear', 'change', e => { S.rep.year = e.target.value; render(); });
+  ['f_month', 'f_cust', 'f_status'].forEach(id => on('#' + id, 'change', e => { S.logF[{f_month: 'month', f_cust: 'cust', f_status: 'status'}[id]] = e.target.value; render(); }));
+  on('#f_q', 'input', e => { S.logF.q = e.target.value; clearTimeout(S.qt); S.qt = setTimeout(() => { render(); const q = $('#f_q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }, 350); });
+  const of = $('#orderForm');
+  if (of) { of.addEventListener('change', onOrderInput); of.addEventListener('input', onOrderInput); of.addEventListener('submit', e => { e.preventDefault(); saveOrder(e.submitter); }); }
+  on('#userForm', 'submit', e => { e.preventDefault();
+    const user = {name: $('#u_name').value.trim(), role: $('#u_role').value, pin: $('#u_pin').value};
+    if (!user.name) return toast('Name is missing.', true);
+    if (!/^\d{4,6}$/.test(user.pin)) return toast('PIN must be 4 to 6 digits.', true);
+    run(e.submitter, async () => { await api('saveUser', {user}); await refresh(); loadAudit().catch(() => {}); toast(user.name + ' added. Give them their PIN.'); }); });
+  on('#a_user', 'change', e => { S.auditUser = e.target.value; render(); });
+  if (S.view === 'users' && !S.audit && !S.auditLoading) { S.auditLoading = true; loadAudit().catch(e => toast(e.message, true)).finally(() => { S.auditLoading = false; }); }
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act],[data-inv],[data-cust],[data-tab]');
+  if (!a) return;
+  if (a.dataset.inv) return showInvoice(a.dataset.inv);
+  if (a.dataset.cust) { S.custSel = a.dataset.cust; return render(); }
+  if (a.dataset.tab) { S.rep.tab = a.dataset.tab; return render(); }
+  const act = a.dataset.act;
+  if (act === 'backdrop' && e.target !== a) return;
+  switch (act) {
+    case 'backdrop': case 'close': closeModal(); if (a.dataset.go) { S.view = a.dataset.go; location.hash = '#' + a.dataset.go; render(); } break;
+    case 'signout': signOut(); break;
+    case 'reload': S.audit = null; run(a, refresh); break;
+    case 'mypin': pinModal(); break;
+    case 'addline': draftFromForm(); S.draft.lines.push({item: '', qty: '', rate: ''}); render(); { const ins = document.querySelectorAll('[data-k="item"]'); if (ins.length) ins[ins.length - 1].focus(); } break;
+    case 'rmline': draftFromForm(); S.draft.lines.splice(+a.dataset.l, 1); if (!S.draft.lines.length) S.draft.lines.push({item: '', qty: '', rate: ''}); render(); break;
+    case 'repeat': draftFromForm(); repeatLast(); break;
+    case 'clear': S.draft = blankDraft(); render(); break;
+    case 'csv': exportCsv(); break;
+    case 'print': window.print(); break;
+    case 'newcust': custModal(false); break;
+    case 'editcust': custModal(true); break;
+    case 'addprice': priceModal(''); break;
+    case 'chgprice': priceModal(a.dataset.item); break;
+    case 'resetpin': pinModal(a.dataset.u); break;
+    case 'toggleuser': { const u = S.data.users.find(x => x.id === a.dataset.u);
+      run(a, async () => { await api('saveUser', {user: {id: u.id, active: !u.active}}); await refresh(); loadAudit().catch(() => {}); toast(u.name + (u.active ? ' turned off.' : ' turned on.')); }); break; }
+    case 'role': { const u = S.data.users.find(x => x.id === a.dataset.u);
+      run(a, async () => { await api('saveUser', {user: {id: u.id, role: u.role === 'admin' ? 'staff' : 'admin'}}); await refresh(); loadAudit().catch(() => {}); }); break; }
+  }
+});
+</script>
+</body>
+</html>
