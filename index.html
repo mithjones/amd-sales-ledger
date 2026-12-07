@@ -122,7 +122,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 
 /* =================== state =================== */
-const S = {api: '', token: '', me: null, data: null, view: 'dash', month: '', logF: {month: 'all', cust: '', status: '', q: ''},
+const S = {api: '', token: '', me: null, data: null, view: 'dash', entity: 'AMD', month: '', logF: {month: 'all', cust: '', status: '', q: ''},
            rep: {tab: 'month', year: ''}, custSel: '', draft: null, busy: false};
 
 (function init() {
@@ -130,11 +130,12 @@ const S = {api: '', token: '', me: null, data: null, view: 'dash', month: '', lo
   if (qp) { store('amd_api', qp); history.replaceState(null, '', location.pathname + location.hash); }
   S.api = API_URL || store('amd_api') || '';
   S.token = store('amd_token') || '';
+  S.entity = store('amd_entity') || 'AMD';
   window.addEventListener('hashchange', () => { S.view = (location.hash.slice(1) || 'dash'); render(); });
   S.view = location.hash.slice(1) || 'dash';
   if (!S.api) return renderSetup();
   if (!S.token) return renderLogin();
-  const cached = store('amd_cache');
+  const cached = store('amd_cache_' + S.entity);
   if (cached) { try { useData(JSON.parse(cached)); render(); } catch (e) {} }
   refresh().catch(e => { toast(e.message, true); if (!S.data && S.token) renderLogin(); });
 })();
@@ -143,7 +144,7 @@ const S = {api: '', token: '', me: null, data: null, view: 'dash', month: '', lo
 async function api(action, payload = {}) {
   let res;
   try {
-    res = await fetch(S.api, {method: 'POST', body: JSON.stringify(Object.assign({}, payload, {action, token: S.token}))});
+    res = await fetch(S.api, {method: 'POST', body: JSON.stringify(Object.assign({}, payload, {action, token: S.token, entity: S.entity}))});
   } catch (e) { throw new Error('No connection to the server. Check the internet and try again.'); }
   let j;
   try { j = await res.json(); } catch (e) { throw new Error('The server did not answer properly. Check the connection link.'); }
@@ -156,7 +157,7 @@ async function api(action, payload = {}) {
 async function refresh() {
   const j = await api('bootstrap');
   useData(j);
-  try { store('amd_cache', JSON.stringify(j)); } catch (e) {}
+  try { store('amd_cache_' + S.entity, JSON.stringify(j)); } catch (e) {}
   render();
 }
 function useData(j) {
@@ -171,6 +172,9 @@ function useData(j) {
   j.byInv = byInv;
   j.invoices.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.seq || 0) - (b.seq || 0));
   S.data = j; S.me = j.me;
+  if (!j.entity) j.entity = {code: 'AMD', name: 'AMD Plastics', legal: 'AMD Plastic Containers', invoiceStyle: 'month'};
+  if (!j.entities) j.entities = [j.entity];
+  document.title = j.entity.name + ' · Sales Ledger';
   const withData = [...new Set(j.invoices.map(i => ym(i.date)))].sort();
   if (!S.month || !monthsList().includes(S.month)) S.month = withData.includes(ym(todaySL())) ? ym(todaySL()) : (withData[withData.length - 1] || ym(todaySL()));
 }
@@ -184,7 +188,8 @@ async function run(btn, fn) {
 }
 function signOut(silent) {
   if (!silent && S.token) api('logout').catch(() => {});
-  S.token = ''; S.me = null; S.data = null; store('amd_token', null); store('amd_cache', null);
+  S.token = ''; S.me = null; S.data = null; store('amd_token', null);
+  ['AMD', 'DHA', 'TES', 'WPP', S.entity, 'amd_cache'].forEach(k => store(k === 'amd_cache' ? k : 'amd_cache_' + k, null));
   renderLogin();
 }
 
@@ -214,7 +219,21 @@ const allItems = () => [...new Set(S.data.prices.map(p => p.item).concat(S.data.
 const custName = i => i.customer + (i.branch ? ' – ' + i.branch : '');
 const isAdmin = () => S.me && S.me.role === 'admin';
 function nextSeq() { return S.data.invoices.reduce((m, i) => Math.max(m, i.seq || 0), 0) + 1; }
-function invNoFor(date, seq) { const [y, m] = date.split('-'); return `${y.slice(2)} ${MON[+m - 1]}_${seq}`; }
+function invNoFor(date, seq) {
+  if (S.data.entity.invoiceStyle === 'number') return String(seq);
+  const [y, m] = date.split('-'); return `${y.slice(2)} ${MON[+m - 1]}_${seq}`;
+}
+const logoTxt = () => S.data.entity.code;
+function switchEntity(code) {
+  if (code === S.entity) return;
+  S.entity = code; store('amd_entity', code);
+  S.draft = null; S.custSel = ''; S.month = ''; S.rep.year = ''; S.logF = {month: 'all', cust: '', status: '', q: ''};
+  const cached = store('amd_cache_' + code);
+  S.data = null;
+  if (cached) { try { useData(JSON.parse(cached)); } catch (e) { S.data = null; } }
+  render();
+  refresh().catch(e => toast(e.message, true));
+}
 
 /* =================== layout =================== */
 const NAV = [['dash', 'Dashboard', 'සාරාංශය'], ['new', 'New order / invoice', 'නව ඇණවුම / ඉන්වොයිසිය'], ['log', 'Sales log', 'විකුණුම් ලේඛනය'],
@@ -229,10 +248,10 @@ function render() {
   const body = (views[S.view] || viewDash)();
   $('#app').innerHTML = `<div class="shell">
   <nav class="side" aria-label="Main">
-    <div class="brand"><div class="logo">AMD</div><div><div style="font-weight:600;color:#fff">Sales Ledger</div><div class="small" style="color:#9FB0C3">AMD Plastic Containers</div></div></div>
+    <div class="brand"><div class="logo">${esc(logoTxt())}</div><div><div style="font-weight:600;color:#fff">Sales Ledger</div><div class="small" style="color:#9FB0C3">${esc(S.data.entity.legal || S.data.entity.name)}</div></div></div>
     ${NAV.filter(n => !n[3] || isAdmin()).map(n => `<a href="#${n[0]}" class="${S.view === n[0] ? 'on' : ''}">${t(esc(n[1]), n[2])}</a>`).join('')}
     <div class="navfoot">
-      <label>${t('Company', 'සමාගම')}<select id="entity" style="margin-top:6px"><option>AMD Plastics</option><option disabled>Company 2 (later)</option><option disabled>Company 3 (later)</option><option disabled>Company 4 (later)</option></select></label>
+      <label>${t('Company', 'සමාගම')}<select id="entity" style="margin-top:6px">${S.data.entities.map(e => `<option value="${esc(e.code)}"${e.code === S.data.entity.code ? ' selected' : ''}>${esc(e.name)}</option>`).join('')}</select></label>
       <div>Signed in: <strong style="color:#fff">${esc(S.me.name)}</strong> (${S.me.role === 'admin' ? 'Admin' : 'Staff'})<span class="si">පිවිසී ඇත</span></div>
       <button class="linkbtn" data-act="mypin">${t('Change my PIN', 'මගේ PIN අංකය වෙනස් කරන්න')}</button>
       <button class="linkbtn" data-act="signout">${t('Sign out', 'ඉවත් වන්න')}</button>
@@ -306,7 +325,7 @@ function viewDash() {
   const tot12 = months12.map(monthTotals), max = Math.max(1, ...tot12.map(x => x.total));
   const latest = S.data.invoices.slice(-6).reverse();
   const seqs = cur.list.filter(i => i.seq).map(i => i.seq);
-  return `<header class="top"><div><h1>${t('Dashboard', 'සාරාංශය')}</h1><p>${ymLabel(k)} · all figures in LKR<span class="si">සියලු අගයන් රුපියල් වලින්</span></p></div>
+  return `<header class="top"><div><h1>${t('Dashboard', 'සාරාංශය')}</h1><p><strong>${esc(S.data.entity.name)}</strong> · ${ymLabel(k)} · all figures in LKR<span class="si">සියලු අගයන් රුපියල් වලින්</span></p></div>
     <div class="filters"><label class="f">${t('Month', 'මාසය')}<select id="dashMonth">${monthOptions(k)}</select></label>
     <a class="btn pri" href="#new">+ New order<span class="si">+ නව ඇණවුම</span></a></div></header>
   <section class="grid4" aria-label="Key figures">
@@ -333,7 +352,7 @@ function viewDash() {
 }
 
 /* =================== new order =================== */
-function blankDraft() { return {date: todaySL(), customer: '', branch: '', vat: true, note: '', lines: [{item: '', qty: '', rate: '', fromList: false}], clientRef: uid()}; }
+function blankDraft() { return {date: todaySL(), customer: '', branch: '', vat: false, note: '', lines: [{item: '', qty: '', rate: '', fromList: false}], clientRef: uid()}; }
 function viewNew() {
   if (!S.draft) S.draft = blankDraft();
   const d = S.draft, custs = S.data.customers.filter(c => c.on);
@@ -349,7 +368,7 @@ function viewNew() {
   const monthNow = monthTotals(curMonth).total;
   const warn = d.lines.filter(l => l.item && l.rate !== '' && c && priceFor(c.name, l.item, d.date) && Math.abs(priceFor(c.name, l.item, d.date).rate - +l.rate) > 0.001);
   const noPrice = d.lines.filter(l => l.item && c && !priceFor(c.name, l.item, d.date));
-  return `<header class="top"><div><h1>${t('New order / invoice', 'නව ඇණවුම / ඉන්වොයිසිය')}</h1><p>${t('Replaces one block of lines in the handwritten book', 'අතින් ලියන පොතේ සටහන වෙනුවට මෙය භාවිතා කරන්න')}</p></div>
+  return `<header class="top"><div><h1>${t('New order / invoice', 'නව ඇණවුම / ඉන්වොයිසිය')}</h1><p><strong>${esc(S.data.entity.name)}</strong> · ${t('Replaces one block of lines in the handwritten book', 'අතින් ලියන පොතේ සටහන වෙනුවට මෙය භාවිතා කරන්න')}</p></div>
     <span class="pill" style="background:var(--warn);color:var(--warnink);font-size:13px;font-weight:600;border-radius:12px;padding:6px 12px">Not saved yet<span class="si">තවම සුරැකී නැත</span></span></header>
   <div class="row"><form class="card grow" id="orderForm" style="display:flex;flex-direction:column;gap:22px" novalidate>
     <fieldset style="border:0;padding:0;margin:0" class="fgrid"><legend style="font-weight:600;font-size:16px;margin-bottom:12px">1 · ${t('Order details', 'ඇණවුම් විස්තර')}</legend>
@@ -541,7 +560,7 @@ function exportCsv() {
     n ? '' : i.subtotal, n ? '' : i.vat, n ? '' : i.total, i.status, i.createdBy, i.note])); });
   const csv = rows.map(r => r.map(v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv'}));
-  a.download = `AMD-sales-${S.logF.month === 'all' ? 'all' : S.logF.month}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  a.download = `${S.data.entity.code}-sales-${S.logF.month === 'all' ? 'all' : S.logF.month}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 /* =================== reports =================== */
@@ -582,7 +601,7 @@ function viewReports() {
       return `<tr><td>${mn}<span class="si">${MON_SI[m]}</span></td><td class="r">${fmt2(vatInv.reduce((s, i) => s + i.subtotal, 0))}</td><td class="r">${fmt2(c.vat)}</td><td class="r">${fmt2(c.list.filter(i => !i.vat).reduce((s, i) => s + i.subtotal, 0))}</td><td class="r">${fmt2(c.total)}</td><td class="r">${vatInv.length} / ${c.list.length}</td></tr>`; }).join('');
     body = `<section class="card flat"><table class="num"><caption style="text-align:left;padding:16px 12px 8px;font-weight:600;font-size:16px">${t('VAT summary — ' + y, 'වැට් සාරාංශය')}</caption>
       <thead><tr><th>${t('Month', 'මාසය')}</th><th class="r">Sales with VAT (ex VAT)</th><th class="r">VAT 18%</th><th class="r">Sales without VAT</th><th class="r">Total</th><th class="r">Invoices with VAT</th></tr></thead><tbody>${rows}</tbody></table>
-      <p class="small muted" style="margin:0;padding:12px">For the accountant. VAT appears from February 2026 in the book.</p></section>`;
+      <p class="small muted" style="margin:0;padding:12px">For the accountant.${S.data.entity.code === 'AMD' ? ' VAT appears from February 2026 in the book.' : ''}</p></section>`;
   }
   const tab = (k, en, si) => `<button role="tab" aria-selected="${R.tab === k}" class="${R.tab === k ? 'on' : ''}" data-tab="${k}">${t(en, si)}</button>`;
   return `<header class="top"><div><h1>${t('Reports', 'වාර්තා')}</h1><p>${t('Compare like for like — VAT shown separately', 'වැට් වෙනම පෙන්වයි')}</p></div>
@@ -658,8 +677,8 @@ function viewUsers() {
     <button class="btn pri" type="submit">${t('Add user', 'එක් කරන්න')}</button></form></div>
   <section class="card flat" aria-label="Activity log"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:16px 12px 6px"><h2>${t('Activity log', 'ක්‍රියාකාරකම් සටහන')}</h2>
     <label class="small muted" style="display:flex;gap:8px;align-items:center">User<select id="a_user" style="width:auto"><option value="">Everyone</option>${us.map(u => `<option${u.name === who ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}</select></label></div>
-    ${log ? `<table class="num" style="min-width:760px"><thead><tr><th>${t('Sri Lanka time', 'ශ්‍රී ලංකා වේලාව')}</th><th>Melbourne time</th><th>${t('User', 'පරිශීලකයා')}</th><th>${t('Action', 'ක්‍රියාව')}</th><th>${t('Details', 'විස්තර')}</th></tr></thead>
-      <tbody>${log.map(a => `<tr><td>${when(a.at, TZ_SL)}</td><td>${when(a.at, TZ_MEL)}</td><td>${esc(a.userName)}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc([a.ref, a.details].filter(Boolean).join(' · '))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No activity yet.</td></tr>'}</tbody></table>`
+    ${log ? `<table class="num" style="min-width:760px"><thead><tr><th>${t('Sri Lanka time', 'ශ්‍රී ලංකා වේලාව')}</th><th>Melbourne time</th><th>${t('User', 'පරිශීලකයා')}</th><th>${t('Company', 'සමාගම')}</th><th>${t('Action', 'ක්‍රියාව')}</th><th>${t('Details', 'විස්තර')}</th></tr></thead>
+      <tbody>${log.map(a => `<tr><td>${when(a.at, TZ_SL)}</td><td>${when(a.at, TZ_MEL)}</td><td>${esc(a.userName)}</td><td>${esc(a.company || '')}</td><td>${esc(a.action)}</td><td style="white-space:normal">${esc([a.ref, a.details].filter(Boolean).join(' · '))}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No activity yet.</td></tr>'}</tbody></table>`
       : '<div class="loading">Loading activity…</div>'}
     <p class="small muted" style="margin:0;padding:12px">Every save, change, cancel and sign-in is recorded and cannot be edited from the app.<span class="si">සෑම වෙනස්කමක්ම සටහන් වේ.</span></p></section>`;
 }
@@ -689,6 +708,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal'
 
 function afterRender() {
   const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+  on('#entity', 'change', e => switchEntity(e.target.value));
   on('#dashMonth', 'change', e => { S.month = e.target.value; render(); });
   on('#repYear', 'change', e => { S.rep.year = e.target.value; render(); });
   ['f_month', 'f_cust', 'f_status'].forEach(id => on('#' + id, 'change', e => { S.logF[{f_month: 'month', f_cust: 'cust', f_status: 'status'}[id]] = e.target.value; render(); }));
